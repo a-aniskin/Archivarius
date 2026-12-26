@@ -1,38 +1,43 @@
 import os
+import yaml
 import discord
 from discord.ext import commands
 from dotenv import load_dotenv
 
-load_dotenv()                                       # Загрузка переменных среды
 
-intents = discord.Intents(                          # Описание намерений:
-    messages=True,                                  # Работать с сообщениями
-    message_content=True                            # Работать с содержимым сообщений
+load_dotenv()
+with open("config.yaml") as config_file:
+    config = yaml.safe_load(config_file)
+    print(config)
+
+intents = discord.Intents(                              # Описание намерений:
+    messages=True,                                      # Работать с сообщениями
+    message_content=True                                # Работать с содержимым сообщений
 )
-bot = commands.Bot(                                 # Экземпляр бота
-    command_prefix=os.getenv("COMMAND_PREFIX"),     # Префикс команды. Пример: для команды !help префиксом является !
+bot = commands.Bot(                                     # Экземпляр бота
+    command_prefix=config["bot"]["command_prefix"],     # Префикс команды. Пример: для команды !help префикс - !
     intents=intents
 )
 
 
 @bot.command()
-async def arch(context, *args):                     # Имя функции определяет имя команды
-    request = await context.fetch_message(          # Получение по ID объекта прошения, на которое отвечают
+async def arch(context, *args):                         # Имя функции определяет имя команды
+    request = await context.fetch_message(              # Получение по ID объекта прошения, на которое отвечают
         context.message.reference.message_id
     )
-    archive = await context.guild.fetch_channel(    # Получение по ID объекта канала "архив". ID надо занести в .env
-        int(os.getenv("ARCHIVE_CHANNEL_ID"))
+    archive = await context.guild.fetch_channel(        # Получение по ID объекта канала "архив"
+        config["bot"]["archive_channel_id"]
     )
 
-    request_author_id = request.author.id           # ID отправителя прошения
-    request_content = request.content               # Текст прошения
-    response = " ".join(args)                       # Ответ на прошение
-    response_author_id = context.author.id          # ID отвечающего на прошение
+    request_author_id = request.author.id               # ID отправителя прошения
+    request_content = request.content                   # Текст прошения
+    response = " ".join(args)                           # Ответ на прошение
+    response_author_id = context.author.id              # ID отвечающего на прошение
 
-    await context.message.delete()                  # Удаление прошения из канала прошений
-    await request.delete()                          # Удаление вызова команды из канала прошений
+    await context.message.delete()                      # Удаление прошения из канала прошений
+    await request.delete()                              # Удаление вызова команды из канала прошений
 
-    await archive.send(                             # Отправка в архив
+    await archive.send(                                 # Отправка в архив
         f"От: <@{request_author_id}>\n"
         f"```{request_content}```\n"
         f"Ответ:\n"
@@ -41,4 +46,4 @@ async def arch(context, *args):                     # Имя функции оп
     )
 
 
-bot.run(os.getenv("TOKEN"))                         # Запуск бота. Токен надо внести в .env
+bot.run(os.getenv("ARCHIVARIUS_SECRET_KEY"))             # Запуск бота. Токен надо внести в .env
