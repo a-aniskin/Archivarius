@@ -1,6 +1,6 @@
-import os
-import yaml
-import discord
+from discord import Intents
+from os import getenv
+from yaml import safe_load
 from discord.ext import commands
 from dotenv import load_dotenv
 
@@ -8,9 +8,9 @@ from dotenv import load_dotenv
 load_dotenv()                                           # Загрузка пееменных среды
 with (open("config.yaml", encoding="utf-8")             # Чтение данных из config.yaml
       as config_file):
-    config = yaml.safe_load(config_file)
+    config = safe_load(config_file)
 
-intents = discord.Intents(                              # Описание намерений:
+intents = Intents(                                      # Описание намерений:
     messages=True,                                      # Работать с сообщениями
     message_content=True,                               # Работать с содержимым сообщений
     guilds=True                                         # Работать с дискорд-серверами. Нужно для проверки ролей
@@ -33,7 +33,10 @@ async def arch(context, *args):                         # Имя функции 
 
     request_author_id = request.author.id               # ID отправителя прошения
     request_content = request.content                   # Текст прошения
-    response = " ".join(args)                           # Ответ на прошение
+    if len(args) > 0:
+        response = " ".join(args)                       # Ответ на прошение
+    else:
+        response = "Архив"                              # Ответ на прошение, если команда вызвана без параметров.
     response_author_id = context.author.id              # ID отвечающего на прошение
 
     await context.message.delete()                      # Удаление прошения из канала прошений
@@ -48,4 +51,4 @@ async def arch(context, *args):                         # Имя функции 
     )
 
 
-bot.run(os.getenv("ARCHIVARIUS_SECRET_KEY"))             # Запуск бота. Токен надо внести в .env
+bot.run(getenv("ARCHIVARIUS_SECRET_KEY"))               # Запуск бота. Токен надо внести в .env
