@@ -5,14 +5,15 @@ from discord.ext import commands
 from dotenv import load_dotenv
 
 
-load_dotenv()
-with open("config.yaml") as config_file:
+load_dotenv()                                           # Загрузка пееменных среды
+with (open("config.yaml", encoding="utf-8")             # Чтение данных из config.yaml
+      as config_file):
     config = yaml.safe_load(config_file)
-    print(config)
 
 intents = discord.Intents(                              # Описание намерений:
     messages=True,                                      # Работать с сообщениями
-    message_content=True                                # Работать с содержимым сообщений
+    message_content=True,                               # Работать с содержимым сообщений
+    guilds=True                                         # Работать с дискорд-серверами. Нужно для проверки ролей
 )
 bot = commands.Bot(                                     # Экземпляр бота
     command_prefix=config["bot"]["command_prefix"],     # Префикс команды. Пример: для команды !help префикс - !
@@ -21,6 +22,7 @@ bot = commands.Bot(                                     # Экземпляр б�
 
 
 @bot.command()
+@commands.has_any_role(*config["access"])               # Проверка доступа
 async def arch(context, *args):                         # Имя функции определяет имя команды
     request = await context.fetch_message(              # Получение по ID объекта прошения, на которое отвечают
         context.message.reference.message_id
