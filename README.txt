@@ -16,3 +16,5 @@
 
 Токен (secret key) бота поместить в файл .env (нужно создать) в поле ARCHIVARIUS_SECRET_KEY. Пример заполнения
 в .env.example.
+
+Установка необходимых библиотек: pip install requirements.txt
